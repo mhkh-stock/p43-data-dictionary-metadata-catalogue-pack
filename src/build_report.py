@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build outputs/catalogue_report_SAMPLE.pdf (reportlab, 3 pages)."""
-import json
+import json, sys
 from pathlib import Path
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
@@ -11,6 +11,10 @@ from reportlab.platypus import (SimpleDocTemplate, Paragraph, Spacer, Table,
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "outputs"
+if not (OUT / "catalogue_summary.json").is_file():
+    print("FAIL: missing outputs/catalogue_summary.json - run "
+          "src/catalogue.py + src/analysis.py first", file=sys.stderr)
+    raise SystemExit(1)
 S = json.loads((OUT / "catalogue_summary.json").read_text())
 ss = getSampleStyleSheet()
 H1 = ParagraphStyle("H1", parent=ss["Title"], fontSize=19, leading=23, textColor=colors.HexColor("#1f3a5f"))
@@ -47,7 +51,7 @@ def main():
     e = []
     e.append(Paragraph("Data Dictionary &amp; Metadata Catalogue", H1))
     e.append(Paragraph("Attock Wholesale Mart (SAMPLE — fictional wholesale business) · "
-                       "Warehouse period 1 Sep – 29 Nov 2026", BODY)); e.append(Spacer(1, 4 * mm))
+                       f"Warehouse period {S['period'][0]} to {S['period'][1]}", BODY)); e.append(Spacer(1, 4 * mm))
     e.append(Paragraph(
         "<b>Business question:</b> “Nobody knows what our tables and columns mean, who owns "
         "them, or which ones hold personal data. Can you catalogue the whole warehouse — "
@@ -61,7 +65,7 @@ def main():
             ["Columns catalogued", str(S["columns_total"])],
             ["Definition coverage", f"{S['definition_coverage_pct']}% ({S['columns_defined']}/{S['columns_total']})"],
             ["Owner coverage", f"{S['owner_coverage_pct']}% ({S['columns_with_owner']}/{S['columns_total']})"],
-            ["UNDOCUMENTED columns", f"{S['undocumented_columns']} instances of {len(S['undocumented_distinct_fields'])} legacy fields"],
+            ["UNDOCUMENTED columns", f"{S['undocumented_columns']} instances of {len(S['undocumented_distinct_fields'])} undocumented fields"],
             ["PII columns", str(S["pii_columns"])],
             ["Lineage edges documented", str(S["lineage_edges"])],
             ["Fact sale lines (SAMPLE)", f"{S['fact_rows']:,}"],
@@ -80,19 +84,21 @@ def main():
     e.append(Paragraph("The gaps, named plainly", H2))
     e.append(Paragraph(
         f"{S['undocumented_columns']} column instances have no business definition — "
-        f"{', '.join(S['undocumented_list'])}. They are three legacy fields "
-        f"({', '.join(S['undocumented_distinct_fields'])}); tmp_flag_7 appears in all three "
-        "layers (raw, staging, fact), which is exactly how an undocumented field spreads. "
-        f"Two defined columns still have no owner: {', '.join(S['defined_without_owner'])}. "
+        f"{', '.join(S['undocumented_list']) or 'none'}. Distinct fields: "
+        f"{', '.join(S['undocumented_distinct_fields']) or 'none'}. "
+        f"{len(S['defined_without_owner'])} defined columns still have no "
+        f"owner: {', '.join(S['defined_without_owner']) or 'none'}. "
         "Recommendation: confirm what each legacy field means with whoever added it, then "
         "either define it in the dictionary or drop it — do not leave it flagged forever.", BODY))
     e.append(Spacer(1, 3 * mm))
     e.append(Paragraph("Personal data (PII) register", H2))
     e.append(Paragraph(
         f"{S['pii_columns']} columns hold personal data: {', '.join(S['pii_list'])}. "
-        "These need access control and must not be copied into shared reports. Note "
-        "vw_customer_revenue republishes customer_name — anyone with view access sees PII. "
-        f"A further {S['sensitivity_counts'].get('Confidential', 0)} columns are Confidential "
+        "These need access control and must not be copied into shared reports. "
+        + ("Note vw_customer_revenue republishes customer_name — anyone "
+           "with view access sees PII. "
+           if "vw_customer_revenue.customer_name" in S["pii_list"] else "")
+        + f"A further {S['sensitivity_counts'].get('Confidential', 0)} columns are Confidential "
         "(costs, credit limits, refunds). Example values for PII columns are masked in "
         "the catalogue.", BODY))
     e.append(Spacer(1, 3 * mm))
@@ -103,10 +109,9 @@ def main():
     e.append(Image(str(OUT / "lineage_diagram.png"), width=180 * mm, height=89 * mm))
     e.append(Spacer(1, 3 * mm))
     e.append(Paragraph(
-        f"All {S['lineage_edges']} edges are listed in outputs/lineage_SAMPLE.csv: five "
-        "source CSVs and a generated calendar feed raw/staging and the dimensions; "
-        "staging plus dimension lookups build fact_sales; three views serve finance and "
-        "sales reporting. The audit_load_log records every load, so “when did this table "
+        f"All {S['lineage_edges']} edges are listed in "
+        "outputs/lineage_SAMPLE.csv, from source file to report view. "
+        "The audit_load_log records every load, so “when did this table "
         "last refresh?” has an answer in the warehouse itself.", BODY))
     e.append(Spacer(1, 3 * mm))
     e.append(Paragraph("How it was built, and its limits", H2))

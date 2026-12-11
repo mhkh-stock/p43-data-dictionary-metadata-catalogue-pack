@@ -385,7 +385,7 @@
       "source_system": "Customer register (customers_SAMPLE.csv)",
       "sensitivity": "Confidential",
       "is_pii": 0,
-      "example_value": "350000.0"
+      "example_value": "*** (masked, SAMPLE)"
     },
     {
       "table_name": "dim_customer",
@@ -423,7 +423,7 @@
       "source_system": "Customer register (customers_SAMPLE.csv)",
       "sensitivity": "Internal",
       "is_pii": 0,
-      "example_value": "LG-1001"
+      "example_value": "*** (masked, SAMPLE)"
     },
     {
       "table_name": "dim_date",
@@ -689,7 +689,7 @@
       "source_system": "Price list (products_SAMPLE.csv)",
       "sensitivity": "Confidential",
       "is_pii": 0,
-      "example_value": "8200.0"
+      "example_value": "*** (masked, SAMPLE)"
     },
     {
       "table_name": "dim_product",
@@ -746,7 +746,7 @@
       "source_system": "Price list (products_SAMPLE.csv)",
       "sensitivity": "Internal",
       "is_pii": 0,
-      "example_value": "BC-7001"
+      "example_value": "*** (masked, SAMPLE)"
     },
     {
       "table_name": "dim_store",
@@ -1107,7 +1107,7 @@
       "source_system": "Returns desk log (derived in SAMPLE)",
       "sensitivity": "Confidential",
       "is_pii": 0,
-      "example_value": "1450.0"
+      "example_value": "*** (masked, SAMPLE)"
     },
     {
       "table_name": "fact_returns",
@@ -1335,7 +1335,7 @@
       "source_system": "stg_sales + dimensions",
       "sensitivity": "Confidential",
       "is_pii": 0,
-      "example_value": "14700.0"
+      "example_value": "*** (masked, SAMPLE)"
     },
     {
       "table_name": "fact_sales",
@@ -1373,7 +1373,7 @@
       "source_system": "stg_sales + dimensions",
       "sensitivity": "Internal",
       "is_pii": 0,
-      "example_value": "0"
+      "example_value": "*** (masked, SAMPLE)"
     },
     {
       "table_name": "raw_sales",
@@ -1563,7 +1563,7 @@
       "source_system": "POS export (sales_SAMPLE.csv)",
       "sensitivity": "Confidential",
       "is_pii": 0,
-      "example_value": "14700.0"
+      "example_value": "*** (masked, SAMPLE)"
     },
     {
       "table_name": "raw_sales",
@@ -1601,7 +1601,7 @@
       "source_system": "POS export (sales_SAMPLE.csv)",
       "sensitivity": "Internal",
       "is_pii": 0,
-      "example_value": "0"
+      "example_value": "*** (masked, SAMPLE)"
     },
     {
       "table_name": "stg_sales",
@@ -1791,7 +1791,7 @@
       "source_system": "raw_sales",
       "sensitivity": "Confidential",
       "is_pii": 0,
-      "example_value": "14700.0"
+      "example_value": "*** (masked, SAMPLE)"
     },
     {
       "table_name": "stg_sales",
@@ -1829,7 +1829,7 @@
       "source_system": "raw_sales",
       "sensitivity": "Internal",
       "is_pii": 0,
-      "example_value": "0"
+      "example_value": "*** (masked, SAMPLE)"
     },
     {
       "table_name": "stg_sales",

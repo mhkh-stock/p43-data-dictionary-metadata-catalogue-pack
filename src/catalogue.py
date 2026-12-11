@@ -9,7 +9,7 @@ point of the pack, so the 3 planted legacy fields stay undocumented.
 Outputs: outputs/catalogue_SAMPLE.csv/.json, tables_SAMPLE.csv,
 lineage_SAMPLE.csv.
 """
-import csv, json, sqlite3
+import csv, json, re, sqlite3, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -139,33 +139,82 @@ LINEAGE = [  # (source, target, step, description)
 ]
 
 
-def mask(col, val):
+KNOWN_TABLES = set(OWNERS)
+# Personal-data patterns: a NEW column named phone/cnic/address/email
+# must be flagged PII and masked even though nobody curated it yet -
+# that is exactly what a catalogue is for. Product/store/supplier
+# names are business names, not personal data.
+PII_PATTERNS = [r"customer_name", r"manager_name", r"contact_(email|phone|name|mobile)",
+                r"(^|_)phone($|_)", r"(^|_)email($|_)", r"cnic", r"nic_no",
+                r"passport", r"date_of_birth", r"(^|_)dob($|_)",
+                r"(^|_)address($|_)", r"iban", r"account_no",
+                r"full_name", r"person_name", r"mobile"]
+CONF_PATTERNS = [r"credit_limit", r"(^|_)cost(_|$)", r"refund",
+                 r"salary", r"unit_cost"]
+
+
+def sensitivity(col):
+    low = col.lower()
+    if col in PII_COLS or any(re.search(pat, low) for pat in PII_PATTERNS):
+        return "PII"
+    if col in CONFIDENTIAL or any(re.search(pat, low)
+                                  for pat in CONF_PATTERNS):
+        return "Confidential"
+    return "Internal"
+
+
+def mask(col, val, sens=None, defined=True):
     if val is None:
         return ""
     s = str(val)
-    if col in PII_COLS:
+    if (sens or sensitivity(col)) == "PII":
         return s[:2] + "*** (masked, SAMPLE)"
+    if (sens or sensitivity(col)) == "Confidential" or not defined:
+        # Confidential values and undocumented legacy fields are never
+        # shown in clear in a catalogue meant to be shared.
+        return "*** (masked, SAMPLE)"
     return s[:40]
 
 
+def qident(name):
+    return '"' + name.replace('"', '""') + '"'
+
+
 def main():
+    if not DB.is_file():
+        print(f"FAIL: missing {DB} - run src/build_pipeline.py first "
+              "(no empty database created)", file=sys.stderr)
+        raise SystemExit(1)
     OUT.mkdir(parents=True, exist_ok=True)
-    con = sqlite3.connect(DB); cur = con.cursor()
+    con = sqlite3.connect(f"file:{DB}?mode=ro", uri=True); cur = con.cursor()
     objects = cur.execute(
         "SELECT type, name FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' "
         "ORDER BY CASE type WHEN 'table' THEN 0 ELSE 1 END, name").fetchall()
     catalogue, tables = [], []
+    if not objects:
+        print("FAIL: warehouse has no tables/views - re-run "
+              "src/build_pipeline.py", file=sys.stderr)
+        raise SystemExit(1)
     for otype, name in objects:
-        cols = cur.execute(f"PRAGMA table_info({name})").fetchall()
-        fks = {r[3]: f"{r[2]}.{r[4]}" for r in cur.execute(f"PRAGMA foreign_key_list({name})")}
-        nrows = cur.execute(f"SELECT COUNT(*) FROM {name}").fetchone()[0]
+        cols = cur.execute(f"PRAGMA table_info({qident(name)})").fetchall()
+        fks = {r[3]: f"{r[2]}.{r[4]}" if r[4] else r[2]
+               for r in cur.execute(
+                   f"PRAGMA foreign_key_list({qident(name)})")}
+        nrows = cur.execute(
+            f"SELECT COUNT(*) FROM {qident(name)}").fetchone()[0]
         tables.append({"object_name": name, "object_type": otype, "row_count": nrows,
                        "column_count": len(cols), "owner": OWNERS.get(name, ""),
                        "freshness_sla": FRESHNESS.get(name, ""), "source_system": SOURCE.get(name, "")})
         for cid, cname, ctype, notnull, _dflt, pk in cols:
-            defined = cname in DEFS
+            # A curated definition only applies to the tables it was
+            # written for: the same column name in a NEW table is
+            # UNDOCUMENTED until a human defines it there, never
+            # silently given another table's meaning.
+            defined = cname in DEFS and name in KNOWN_TABLES
+            sens = sensitivity(cname)
             example = cur.execute(
-                f"SELECT {cname} FROM {name} WHERE {cname} IS NOT NULL LIMIT 1").fetchone()
+                f"SELECT {qident(cname)} FROM {qident(name)} "
+                f"WHERE {qident(cname)} IS NOT NULL LIMIT 1").fetchone()
             catalogue.append({
                 "table_name": name, "object_type": otype, "column_name": cname,
                 "data_type": ctype or "—", "is_primary_key": int(bool(pk)),
@@ -175,12 +224,15 @@ def main():
                 "definition_status": "Defined" if defined else "UNDOCUMENTED",
                 "owner": "" if (name, cname) in NO_OWNER or not defined else OWNERS.get(name, ""),
                 "freshness_sla": FRESHNESS.get(name, ""), "source_system": SOURCE.get(name, ""),
-                "sensitivity": ("PII" if cname in PII_COLS else
-                                "Confidential" if cname in CONFIDENTIAL else "Internal"),
-                "is_pii": int(cname in PII_COLS),
-                "example_value": mask(cname, example[0] if example else None),
+                "sensitivity": sens,
+                "is_pii": int(sens == "PII"),
+                "example_value": mask(cname,
+                                      example[0] if example else None,
+                                      sens, defined),
             })
     con.close()
+    present = {name for _t, name in objects}
+    lineage = [e for e in LINEAGE if e[1] in present]
 
     def dump(rows, stem):
         with open(OUT / f"{stem}.csv", "w", newline="") as f:
@@ -189,12 +241,12 @@ def main():
     dump(catalogue, "catalogue_SAMPLE")
     dump(tables, "tables_SAMPLE")
     dump([{"source": s, "target": t, "step": st, "description": d}
-          for s, t, st, d in LINEAGE], "lineage_SAMPLE")
+          for s, t, st, d in lineage], "lineage_SAMPLE")
     (OUT / "catalogue_SAMPLE.json").write_text(json.dumps(
         {"sample": True, "business": "Attock Wholesale Mart (fictional, SAMPLE)",
          "tables": tables, "columns": catalogue,
          "lineage": [{"source": s, "target": t, "step": st, "description": d}
-                     for s, t, st, d in LINEAGE]}, indent=2) + "\n")
+                     for s, t, st, d in lineage]}, indent=2) + "\n")
     undoc = [r for r in catalogue if r["definition_status"] == "UNDOCUMENTED"]
     print(f"objects {len(tables)}, columns {len(catalogue)}, undocumented {len(undoc)}, "
           f"PII {sum(r['is_pii'] for r in catalogue)}")

@@ -2,7 +2,7 @@
 """Coverage + warehouse headline numbers -> outputs/catalogue_summary.json.
 Every number is computed from the catalogue CSVs and the warehouse DB.
 """
-import csv, json, sqlite3
+import csv, json, sqlite3, sys
 from collections import Counter
 from pathlib import Path
 
@@ -11,7 +11,12 @@ OUT, DB = ROOT / "outputs", ROOT / "data" / "processed" / "catalogue_warehouse.d
 
 
 def read(name):
-    with open(OUT / name, newline="") as f:
+    path = OUT / name
+    if not path.is_file():
+        print(f"FAIL: missing {path} - run src/catalogue.py first",
+              file=sys.stderr)
+        raise SystemExit(1)
+    with open(path, newline="") as f:
         return list(csv.DictReader(f))
 
 
@@ -26,7 +31,13 @@ def main():
     undoc = [r for r in cat if r["definition_status"] == "UNDOCUMENTED"]
     with_owner = [r for r in cat if r["owner"].strip()]
     pii = [r for r in cat if r["is_pii"] == "1"]
-    con = sqlite3.connect(DB); cur = con.cursor()
+    if not DB.is_file():
+        print(f"FAIL: missing {DB} - run src/build_pipeline.py first",
+              file=sys.stderr)
+        raise SystemExit(1)
+    con = sqlite3.connect(f"file:{DB}?mode=ro", uri=True); cur = con.cursor()
+    period = cur.execute(
+        "SELECT MIN(full_date), MAX(full_date) FROM dim_date").fetchone()
     fact_rows, revenue, cost, units = cur.execute(
         "SELECT COUNT(*), SUM(revenue_pkr), SUM(cost_pkr), SUM(quantity) FROM fact_sales").fetchone()
     raw_revenue = cur.execute("SELECT SUM(revenue_pkr) FROM raw_sales").fetchone()[0]
@@ -47,7 +58,7 @@ def main():
             "owner": t["owner"], "freshness_sla": t["freshness_sla"]})
     summary = {
         "sample": True, "business": "Attock Wholesale Mart (fictional, SAMPLE)",
-        "period": ["2026-09-01", "2026-11-29"],
+        "period": [period[0], period[1]],
         "objects_total": len(tables),
         "tables": sum(t["object_type"] == "table" for t in tables),
         "views": sum(t["object_type"] == "view" for t in tables),
@@ -66,13 +77,16 @@ def main():
         "primary_keys": sum(r["is_primary_key"] == "1" for r in cat),
         "foreign_keys": sum(r["is_foreign_key"] == "1" for r in cat),
         "lineage_edges": len(lineage),
-        "fact_rows": fact_rows, "fact_units": units,
-        "revenue_pkr": round(revenue), "cost_pkr": round(cost),
-        "gross_profit_pkr": round(revenue - cost),
-        "margin_pct": round(100.0 * (revenue - cost) / revenue, 1),
-        "raw_revenue_pkr": round(raw_revenue), "view_revenue_pkr": round(view_revenue),
-        "top_category": top_cat[0], "top_category_revenue_pkr": round(top_cat[1]),
-        "returns_rows": returns[0], "refunds_pkr": round(returns[1]),
+        "fact_rows": fact_rows, "fact_units": units or 0,
+        "revenue_pkr": round(revenue or 0), "cost_pkr": round(cost or 0),
+        "gross_profit_pkr": round((revenue or 0) - (cost or 0)),
+        "margin_pct": round(100.0 * ((revenue or 0) - (cost or 0))
+                            / revenue, 1) if revenue else 0.0,
+        "raw_revenue_pkr": round(raw_revenue or 0),
+        "view_revenue_pkr": round(view_revenue or 0),
+        "top_category": top_cat[0] if top_cat else "",
+        "top_category_revenue_pkr": round(top_cat[1]) if top_cat else 0,
+        "returns_rows": returns[0], "refunds_pkr": round(returns[1] or 0),
         "per_table": per_table,
     }
     (OUT / "catalogue_summary.json").write_text(json.dumps(summary, indent=2) + "\n")

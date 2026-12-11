@@ -5,7 +5,7 @@ Overview KPIs and the Coverage sheet are formulas over the Catalogue
 sheet (COUNTIF/COUNTIFS + _xlfn.MAXIFS), so editing a definition
 status updates coverage instantly. Recalc-verified via src/recalc.py.
 """
-import csv, json
+import csv, json, sys
 from pathlib import Path
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment
@@ -14,6 +14,10 @@ from openpyxl.formatting.rule import CellIsRule, FormulaRule
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "outputs"
+if not (OUT / "catalogue_summary.json").is_file():
+    print("FAIL: missing outputs/catalogue_summary.json - run "
+          "src/catalogue.py + src/analysis.py first", file=sys.stderr)
+    raise SystemExit(1)
 S = json.loads((OUT / "catalogue_summary.json").read_text())
 NAVY = PatternFill("solid", fgColor="1F3A5F"); TEAL = PatternFill("solid", fgColor="1B8A6B")
 RED = PatternFill("solid", fgColor="FDECEA"); LIGHT = PatternFill("solid", fgColor="EAF2F8")
@@ -71,22 +75,22 @@ def main():
                 "the Catalogue sheet — fix a definition and coverage moves.")
     ov["A2"].alignment = Alignment(wrap_text=True)
     kpis = [
-        ("Warehouse objects (tables + views)", f"=COUNTA(Tables!A2:A{len(tab)+1})", "10 tables + 3 views"),
+        ("Warehouse objects (tables + views)", f"=COUNTA(Tables!A2:A{len(tab)+1})", f"{S['tables']} tables + {S['views']} views"),
         ("Catalogued columns", f"=COUNTA(Catalogue!C2:C{last})", "Every column in every object"),
         ("Columns with a business definition", f'=COUNTIF(Catalogue!K2:K{last},"Defined")', ""),
         ("Definition coverage", "=IF(B5=0,0,B6/B5)", "Target 100% — gaps are named, not hidden"),
         ("UNDOCUMENTED columns", f'=COUNTIF(Catalogue!K2:K{last},"UNDOCUMENTED")',
-         "legacy_code_x, old_barcode_ref, tmp_flag_7 (x3 layers)"),
+         ", ".join(S["undocumented_list"])),
         ("Columns with an owner", f'=COUNTIF(Catalogue!L2:L{last},"?*")', ""),
-        ("Owner coverage", "=IF(B5=0,0,B9/B5)", "2 defined columns still need an owner"),
+        ("Owner coverage", "=IF(B5=0,0,B9/B5)", f"{len(S['defined_without_owner'])} defined columns still need an owner"),
         ("PII columns", f"=SUM(Catalogue!P2:P{last})", "See PII Register sheet"),
         ("Confidential columns", f'=COUNTIF(Catalogue!O2:O{last},"Confidential")', "Costs, credit limits, refunds"),
         ("Primary-key columns", f"=SUM(Catalogue!E2:E{last})", ""),
         ("Foreign-key columns", f"=SUM(Catalogue!F2:F{last})", "Star-schema joins"),
         ("Lineage edges documented", f"=COUNTA(Lineage!A2:A{len(lin)+1})", "Source -> staging -> fact/dims -> views"),
         ("Largest table (rows)", f"=_xlfn.MAXIFS(Tables!C2:C{len(tab)+1},Tables!B2:B{len(tab)+1},\"table\")",
-         "fact_sales / raw_sales / stg_sales"),
-        ("Fact sale lines (SAMPLE)", S["fact_rows"], "753 lines, 1 Sep – 29 Nov 2026"),
+         ", ".join(t["table"] for t in S["per_table"] if t["rows"] == max(x["rows"] for x in S["per_table"]))),
+        ("Fact sale lines (SAMPLE)", S["fact_rows"], f"{S['fact_rows']} lines, {S['period'][0]} to {S['period'][1]}"),
         ("Revenue in warehouse (PKR, SAMPLE)", S["revenue_pkr"], "Ties raw = fact = daily view"),
     ]
     # KPI rows start at row 4; fix self-references to actual rows.
@@ -149,7 +153,7 @@ def main():
         "   owner, freshness/SLA, sensitivity/PII flag, source system, example value",
         "   (PII examples masked).",
         "4. Columns in the warehouse with no dictionary entry are flagged UNDOCUMENTED.",
-        "   Three legacy fields were planted on purpose to prove the detection works.",
+        f"   {len(S['undocumented_distinct_fields'])} legacy fields were planted on purpose to prove the detection works.",
         "5. Coverage, owner and PII numbers on Overview/Coverage are live Excel formulas",
         "   over the Catalogue sheet — nothing is typed.",
         "",

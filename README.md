@@ -102,7 +102,8 @@ sensitivity flags are only as complete as the human dictionary review.
 | `src/recalc.py` | Recalculates the workbook in LibreOffice (headless) |
 | `src/build_report.py` | Builds the 3-page catalogue report PDF |
 | `src/build_method.py` | Renders docs/method.md as a PDF |
-| `src/checks.py` | Verification suite — independent recompute incl. LibreOffice recalc |
+| `src/checks.py` | Verification suite — 1,134 checks, independent recompute incl. LibreOffice recalc |
+| `src/run_all.py` | One-command rebuild + checks (`--client` skips SAMPLE generation) |
 | `requirements.txt` | Pinned: `openpyxl==3.1.2`, `reportlab==5.0.1`, `matplotlib==3.8.4`, `numpy==1.26.4` (Python 3.12) |
 
 ## How it fits together
@@ -120,6 +121,16 @@ Source CSVs (SAMPLE) ──▶ raw/staging ──▶ dimensions + fact_sales ─
 ```
 
 ## How to run
+
+First time only: `pip install -r requirements.txt`, then one command
+rebuilds everything and runs all 1,134 checks:
+
+```bash
+python3 src/run_all.py          # SAMPLE rebuild + checks
+python3 src/run_all.py --client # your CSVs in data/raw/, same pipeline
+```
+
+The individual steps it runs, for reference:
 
 ```bash
 python3 src/generate_data.py     # SAMPLE only — skip on a real client

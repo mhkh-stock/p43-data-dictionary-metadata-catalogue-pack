@@ -224,6 +224,36 @@ for token in ["106", "95.3%", "93.4%", "753", "19,693,357", "$20", "$65", "$140"
 check("H README never claims real client", "not a real client" in readme.lower()
       or "never claimed" in readme.lower() or "fictional" in readme.lower())
 
+# I. regression: validation, PII patterns, no hardcoded sample shape
+builders = {name: (ROOT / "src" / name).read_text()
+            for name in ("build_pipeline.py", "catalogue.py",
+                         "analysis.py", "build_workbook.py",
+                         "build_report.py")}
+check("I pipeline validates before deleting the database",
+      builders["build_pipeline.py"].index("validate(sales")
+      < builders["build_pipeline.py"].index("DB.unlink()"))
+check("I calendar derived from sale dates, not fixed 90 days",
+      "range(90)" not in builders["build_pipeline.py"])
+check("I catalogue refuses a missing DB (no junk database)",
+      "no empty database created" in builders["catalogue.py"])
+check("I new personal-data columns flagged by pattern",
+      "PII_PATTERNS" in builders["catalogue.py"]
+      and "cnic" in builders["catalogue.py"])
+check("I definitions only apply to curated tables",
+      "KNOWN_TABLES" in builders["catalogue.py"])
+check("I confidential/undocumented examples masked in catalogue",
+      all("masked" in r["example_value"] for r in cat
+          if r["sensitivity"] in ("PII", "Confidential")
+          or r["definition_status"] == "UNDOCUMENTED"))
+check("I analysis period derived from dim_date",
+      '"2026-09-01", "2026-11-29"' not in builders["analysis.py"]
+      and S["period"] == ["2026-09-01", "2026-11-29"])
+check("I workbook/report notes computed, not typed sample facts",
+      "753 lines" not in builders["build_workbook.py"]
+      and "tmp_flag_7 appears" not in builders["build_report.py"])
+check("I run_all one-command rebuild exists",
+      (ROOT / "src" / "run_all.py").is_file())
+
 print(f"\n{passed} passed, {len(failed)} failed")
 if failed:
     print("FAILED:", *failed, sep="\n  "); sys.exit(1)

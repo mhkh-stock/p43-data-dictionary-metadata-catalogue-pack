@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Charts + lineage diagram (matplotlib only, no external service)."""
-import json
+import json, sys
 from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
@@ -9,6 +9,10 @@ from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "outputs"
+if not (OUT / "catalogue_summary.json").is_file():
+    print("FAIL: missing outputs/catalogue_summary.json - run "
+          "src/catalogue.py + src/analysis.py first", file=sys.stderr)
+    raise SystemExit(1)
 S = json.loads((OUT / "catalogue_summary.json").read_text())
 NAVY, TEAL, RED, GREY = "#1f3a5f", "#1b8a6b", "#c0392b", "#8a94a6"
 
@@ -34,13 +38,16 @@ def coverage_chart():
 
 def sensitivity_chart():
     counts = S["sensitivity_counts"]
-    order = ["Internal", "Confidential", "PII"]
+    order = [k for k in ("Internal", "Confidential", "PII")
+             if counts.get(k, 0)] + [k for k in counts
+                                      if k not in ("Internal",
+                                                   "Confidential", "PII")]
     fig, ax = plt.subplots(figsize=(7.5, 4.6))
     bars = ax.bar(order, [counts.get(k, 0) for k in order], color=[GREY, NAVY, RED])
     for b, k in zip(bars, order):
         ax.text(b.get_x() + b.get_width() / 2, b.get_height() + 1.5,
                 str(counts.get(k, 0)), ha="center", fontsize=12)
-    ax.set_ylabel("Columns"); ax.set_ylim(0, max(counts.values()) * 1.18)
+    ax.set_ylabel("Columns"); ax.set_ylim(0, max(counts.values(), default=1) * 1.18)
     ax.set_title("Columns by sensitivity — Attock Wholesale Mart (SAMPLE)\n"
                  f"{S['pii_columns']} PII columns need access control")
     ax.spines[["top", "right"]].set_visible(False)

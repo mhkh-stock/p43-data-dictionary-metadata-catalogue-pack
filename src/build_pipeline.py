@@ -4,7 +4,7 @@
 Writes data/schema.sql and data/processed/catalogue_warehouse.db.
 The .db is a local build artefact (rebuildable, not committed).
 """
-import csv, sqlite3
+import csv, sqlite3, sys
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -78,12 +78,108 @@ CREATE VIEW vw_customer_revenue AS
 """
 
 
+COLS = {
+    "sales_SAMPLE.csv": ["sale_date", "invoice_no", "customer_id", "sku",
+        "store_code", "quantity", "unit_price_pkr", "discount_pkr",
+        "revenue_pkr", "cost_pkr", "payment_method", "tmp_flag_7"],
+    "customers_SAMPLE.csv": ["customer_id", "customer_name",
+        "customer_phone", "customer_email", "city", "segment",
+        "credit_limit_pkr", "is_active", "legacy_code_x"],
+    "products_SAMPLE.csv": ["sku", "product_name", "category", "brand",
+        "unit_cost_pkr", "unit_price_pkr", "reorder_level",
+        "old_barcode_ref"],
+    "stores_SAMPLE.csv": ["store_code", "store_name", "city", "region",
+                          "manager_name", "opened_date"],
+    "suppliers_SAMPLE.csv": ["supplier_name", "contact_email", "city",
+                             "lead_time_days"],
+}
+
+
+def fail(msg):
+    print(f"FAIL: {msg}", file=sys.stderr)
+    raise SystemExit(1)
+
+
 def rows(name):
-    with open(RAW / name, newline="") as f:
-        return list(csv.DictReader(f))
+    path = RAW / name
+    if not path.is_file():
+        fail(f"missing input {path} - restore it or run "
+             "src/generate_data.py for the SAMPLE files; existing "
+             "database left untouched")
+    with open(path, newline="") as f:
+        reader = csv.DictReader(f)
+        if reader.fieldnames is None:
+            fail(f"{name} is empty (no header); database left untouched")
+        got = [c.strip() for c in reader.fieldnames]
+        if got != COLS[name]:
+            fail(f"{name} columns {got} do not match expected "
+                 f"{COLS[name]}; database left untouched")
+        out = [{k.strip(): (v.strip() if isinstance(v, str) else v)
+                for k, v in r.items() if k is not None} for r in reader]
+    if not out:
+        fail(f"{name} has a header but no data rows; database untouched")
+    return out
+
+
+def validate(sales, cust, prod, stores, supp):
+    """Every check that can fail runs BEFORE the old DB is deleted."""
+    for name, data, key in (("customers", cust, "customer_id"),
+                            ("products", prod, "sku"),
+                            ("stores", stores, "store_code")):
+        ids = [r[key] for r in data]
+        if not all(ids) or len(set(ids)) != len(ids):
+            fail(f"{name}: {key} must be non-blank and unique, got "
+                 f"{len(ids)} rows / {len(set(ids))} distinct; "
+                 "database left untouched")
+    cust_ids = {r["customer_id"] for r in cust}
+    skus = {r["sku"] for r in prod}
+    store_codes = {r["store_code"] for r in stores}
+    for i, r in enumerate(sales, start=2):
+        try:
+            date.fromisoformat(r["sale_date"])
+            qty = int(r["quantity"]); price = float(r["unit_price_pkr"])
+            disc = float(r["discount_pkr"]); rev = float(r["revenue_pkr"])
+            cost = float(r["cost_pkr"]); int(r["tmp_flag_7"])
+        except ValueError:
+            fail(f"sales_SAMPLE.csv line {i}: unparseable date/number; "
+                 "database left untouched")
+        if qty <= 0 or price < 0 or disc < 0 or rev < 0 or cost < 0:
+            fail(f"sales_SAMPLE.csv line {i}: impossible quantity/amount "
+                 f"(qty={qty}, revenue={rev}); database left untouched")
+        if abs(rev - (qty * price - disc)) > 0.01:
+            fail(f"sales_SAMPLE.csv line {i}: revenue {rev} != quantity "
+                 f"x price - discount {qty * price - disc}; "
+                 "database left untouched")
+        for field, valid in (("customer_id", cust_ids), ("sku", skus),
+                             ("store_code", store_codes)):
+            if r[field] not in valid:
+                fail(f"sales_SAMPLE.csv line {i}: {field} {r[field]!r} "
+                     "not found in its dimension file; database "
+                     "left untouched")
+    for name, data, fields in (
+            ("customers", cust, ("credit_limit_pkr", "is_active")),
+            ("products", prod, ("unit_cost_pkr", "unit_price_pkr",
+                                "reorder_level")),
+            ("suppliers", supp, ("lead_time_days",))):
+        for i, r in enumerate(data, start=2):
+            for f in fields:
+                try:
+                    float(r[f])
+                except ValueError:
+                    fail(f"{name} line {i}: unparseable {f}={r[f]!r}; "
+                         "database left untouched")
 
 
 def main():
+    sales = rows("sales_SAMPLE.csv")
+    cust = rows("customers_SAMPLE.csv")
+    prod = rows("products_SAMPLE.csv")
+    stores = rows("stores_SAMPLE.csv")
+    supp = rows("suppliers_SAMPLE.csv")
+    validate(sales, cust, prod, stores, supp)
+    sale_dates = [date.fromisoformat(r["sale_date"]) for r in sales]
+    first, last = min(sale_dates), max(sale_dates)
+    load_day = last + timedelta(days=1)
     DB.parent.mkdir(parents=True, exist_ok=True)
     if DB.exists():
         DB.unlink()
@@ -92,39 +188,35 @@ def main():
     cur.executescript(SCHEMA)
     log = []
     def audit(table, n, source):
-        log.append((table, n, "2026-11-30 08:00:00", "SUCCESS", source))
-
-    sales = rows("sales_SAMPLE.csv")
+        log.append((table, n, f"{load_day.isoformat()} 08:00:00",
+                    "SUCCESS", source))
     cols = list(sales[0].keys())
     cur.executemany(f"INSERT INTO raw_sales VALUES ({','.join('?'*len(cols))})",
                     [[r[c] for c in cols] for r in sales]); audit("raw_sales", len(sales), "sales_SAMPLE.csv")
     cur.executemany(f"INSERT INTO stg_sales VALUES ({','.join('?'*(len(cols)+1))})",
-                    [[r[c] for c in cols] + ["BATCH-2026-11-30"] for r in sales])
+                    [[r[c] for c in cols] + [f"BATCH-{load_day.isoformat()}"] for r in sales])
     audit("stg_sales", len(sales), "sales_SAMPLE.csv")
 
-    cust = rows("customers_SAMPLE.csv")
     cur.executemany("INSERT INTO dim_customer VALUES (?,?,?,?,?,?,?,?,?,?)",
                     [[i, r["customer_id"], r["customer_name"], r["customer_phone"],
                       r["customer_email"], r["city"], r["segment"],
                       float(r["credit_limit_pkr"]), int(r["is_active"]), r["legacy_code_x"]]
                      for i, r in enumerate(cust, 1)]); audit("dim_customer", len(cust), "customers_SAMPLE.csv")
-    prod = rows("products_SAMPLE.csv")
     cur.executemany("INSERT INTO dim_product VALUES (?,?,?,?,?,?,?,?,?)",
                     [[i, r["sku"], r["product_name"], r["category"], r["brand"],
                       float(r["unit_cost_pkr"]), float(r["unit_price_pkr"]),
                       int(r["reorder_level"]), r["old_barcode_ref"]]
                      for i, r in enumerate(prod, 1)]); audit("dim_product", len(prod), "products_SAMPLE.csv")
-    stores = rows("stores_SAMPLE.csv")
     cur.executemany("INSERT INTO dim_store VALUES (?,?,?,?,?,?,?)",
                     [[i, r["store_code"], r["store_name"], r["city"], r["region"],
                       r["manager_name"], r["opened_date"]]
                      for i, r in enumerate(stores, 1)]); audit("dim_store", len(stores), "stores_SAMPLE.csv")
-    supp = rows("suppliers_SAMPLE.csv")
     cur.executemany("INSERT INTO dim_supplier VALUES (?,?,?,?,?)",
                     [[i, r["supplier_name"], r["contact_email"], r["city"], int(r["lead_time_days"])]
                      for i, r in enumerate(supp, 1)]); audit("dim_supplier", len(supp), "suppliers_SAMPLE.csv")
 
-    dates = [date(2026, 9, 1) + timedelta(days=i) for i in range(90)]
+    dates = [first + timedelta(days=i)
+             for i in range((last - first).days + 1)]
     cur.executemany("INSERT INTO dim_date VALUES (?,?,?,?,?,?,?,?)",
                     [[int(d.strftime("%Y%m%d")), d.isoformat(), d.year, d.month,
                       d.strftime("%B"), (d.month - 1) // 3 + 1, d.strftime("%A"),
