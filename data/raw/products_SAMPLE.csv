@@ -1,0 +1,25 @@
+sku,product_name,category,brand,unit_cost_pkr,unit_price_pkr,reorder_level,old_barcode_ref
+SKU-001,Basmati Rice 25kg,Staples,SampleBrand A,8200,9200,50,BC-7001
+SKU-002,Wheat Flour 20kg,Staples,SampleBrand A,3100,3600,50,BC-7002
+SKU-003,Sugar 50kg,Staples,SampleBrand B,6400,7100,30,BC-7003
+SKU-004,Cooking Oil 16L,Staples,SampleBrand C,8800,9900,10,BC-7004
+SKU-005,Black Tea 5kg,Beverages,SampleBrand D,5400,6400,30,BC-7005
+SKU-006,Soft Drink Crate 24x250ml,Beverages,SampleBrand E,1450,1750,50,BC-7006
+SKU-007,Mineral Water 12x1.5L,Beverages,SampleBrand E,620,780,50,BC-7007
+SKU-008,Laundry Detergent 10kg,Household,SampleBrand F,3900,4700,30,BC-7008
+SKU-009,Dishwash Liquid 5L,Household,SampleBrand F,1150,1450,50,BC-7009
+SKU-010,Toilet Tissue 48 rolls,Household,SampleBrand G,2100,2600,20,BC-7010
+SKU-011,Shampoo 12x340ml,Personal Care,SampleBrand H,3600,4400,10,BC-7011
+SKU-012,Soap Bars 72 pack,Personal Care,SampleBrand H,2900,3500,30,BC-7012
+SKU-013,Toothpaste 24x100g,Personal Care,SampleBrand I,2400,3000,30,BC-7013
+SKU-014,Red Lentils 25kg,Staples,SampleBrand B,6800,7700,30,BC-7014
+SKU-015,Chickpeas 25kg,Staples,SampleBrand B,7200,8100,30,BC-7015
+SKU-016,Biscuits Carton 48 packs,Snacks,SampleBrand J,1950,2400,10,BC-7016
+SKU-017,Potato Chips Carton 60 packs,Snacks,SampleBrand J,2250,2800,50,BC-7017
+SKU-018,Milk Powder 10kg,Beverages,SampleBrand D,7600,8700,50,BC-7018
+SKU-019,Salt 25kg,Staples,SampleBrand A,780,980,30,BC-7019
+SKU-020,Spice Mix 5kg,Staples,SampleBrand C,3300,4100,30,BC-7020
+SKU-021,Floor Cleaner 5L,Household,SampleBrand G,980,1250,20,BC-7021
+SKU-022,Hand Wash 12x250ml,Personal Care,SampleBrand I,1750,2200,20,BC-7022
+SKU-023,Instant Noodles Carton 40,Snacks,SampleBrand J,1600,2000,50,BC-7023
+SKU-024,Coffee 2kg,Beverages,SampleBrand D,4800,5900,20,BC-7024

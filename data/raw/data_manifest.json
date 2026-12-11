@@ -1,0 +1,20 @@
+{
+  "sample": true,
+  "business": "Attock Wholesale Mart (fictional, SAMPLE)",
+  "seed": 43,
+  "period": [
+    "2026-09-01",
+    "2026-11-29"
+  ],
+  "customers": 40,
+  "products": 24,
+  "stores": 3,
+  "suppliers": 8,
+  "sales_lines": 753,
+  "planted_undocumented_columns": [
+    "dim_customer.legacy_code_x",
+    "dim_product.old_barcode_ref",
+    "fact_sales.tmp_flag_7"
+  ],
+  "note": "Demo data only. No real business, person, phone or email. The 3 planted undocumented columns exist so the catalogue's orphan detection can be proven, not hidden."
+}

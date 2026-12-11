@@ -1,0 +1,14 @@
+object_name,object_type,row_count,column_count,owner,freshness_sla,source_system
+audit_load_log,table,9,6,Data Analyst,Every load,Pipeline itself
+dim_customer,table,40,10,Sales Manager,Weekly (Mon),Customer register (customers_SAMPLE.csv)
+dim_date,table,90,8,Data Analyst,Yearly (calendar),Generated calendar
+dim_product,table,24,9,Purchasing Lead,Weekly (Mon),Price list (products_SAMPLE.csv)
+dim_store,table,3,7,Operations Manager,On change,Store register (stores_SAMPLE.csv)
+dim_supplier,table,8,5,Purchasing Lead,Monthly,Supplier register (suppliers_SAMPLE.csv)
+fact_returns,table,12,8,Store Operations,Daily by 08:00,Returns desk log (derived in SAMPLE)
+fact_sales,table,753,13,Finance Lead,Daily by 08:00,stg_sales + dimensions
+raw_sales,table,753,12,Data Analyst,Daily by 07:00,POS export (sales_SAMPLE.csv)
+stg_sales,table,753,13,Data Analyst,Daily by 07:30,raw_sales
+vw_category_revenue,view,5,5,Finance Lead,Live view (no SLA),fact_sales + dim_product
+vw_customer_revenue,view,40,5,Sales Manager,Live view (no SLA),fact_sales + dim_customer
+vw_daily_revenue,view,90,5,Finance Lead,Live view (no SLA),fact_sales + dim_date

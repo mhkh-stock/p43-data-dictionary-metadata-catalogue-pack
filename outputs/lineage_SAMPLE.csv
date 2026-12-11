@@ -1,0 +1,21 @@
+source,target,step,description
+sales_SAMPLE.csv,raw_sales,Extract,POS daily export landed unchanged
+customers_SAMPLE.csv,dim_customer,Load,Customer register loaded as dimension
+products_SAMPLE.csv,dim_product,Load,Price list loaded as dimension
+stores_SAMPLE.csv,dim_store,Load,Store register loaded as dimension
+suppliers_SAMPLE.csv,dim_supplier,Load,Supplier register loaded as dimension
+generated calendar,dim_date,Generate,90-day calendar dimension generated
+raw_sales,stg_sales,Stage,Typed staging copy with load batch stamp
+stg_sales,fact_sales,Transform,Surrogate keys resolved from dimensions
+dim_customer,fact_sales,Transform,customer_key lookup
+dim_product,fact_sales,Transform,product_key lookup
+dim_store,fact_sales,Transform,store_key lookup
+dim_date,fact_sales,Transform,date_key lookup
+fact_sales,fact_returns,Derive,SAMPLE returns derived from sale lines
+fact_sales,vw_daily_revenue,Report,Daily revenue view for finance
+dim_date,vw_daily_revenue,Report,Date labels for daily view
+fact_sales,vw_category_revenue,Report,Category revenue view
+dim_product,vw_category_revenue,Report,Category labels
+fact_sales,vw_customer_revenue,Report,Customer revenue view (contains PII name)
+dim_customer,vw_customer_revenue,Report,Customer labels
+pipeline,audit_load_log,Audit,Every load writes one audit row

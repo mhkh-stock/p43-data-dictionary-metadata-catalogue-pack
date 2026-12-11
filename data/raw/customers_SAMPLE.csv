@@ -1,0 +1,41 @@
+customer_id,customer_name,customer_phone,customer_email,city,segment,credit_limit_pkr,is_active,legacy_code_x
+CUST-001,Bilal Iqbal (SAMPLE),0300-0000001,customer001@example.invalid,Jand,Hotel/Restaurant,350000,1,LG-1001
+CUST-002,Khalid Malik (SAMPLE),0300-0000002,customer002@example.invalid,Fateh Jang,Walk-in Wholesale,50000,1,LG-1002
+CUST-003,Sajid Mahmood (SAMPLE),0300-0000003,customer003@example.invalid,Pindigheb,Walk-in Wholesale,350000,1,LG-1003
+CUST-004,Imran Khan (SAMPLE),0300-0000004,customer004@example.invalid,Attock,Retailer,350000,1,LG-1004
+CUST-005,Ali Malik (SAMPLE),0300-0000005,customer005@example.invalid,Kamra,Walk-in Wholesale,100000,1,LG-1005
+CUST-006,Rashid Iqbal (SAMPLE),0300-0000006,customer006@example.invalid,Pindigheb,Hotel/Restaurant,350000,1,LG-1006
+CUST-007,Usman Khan (SAMPLE),0300-0000007,customer007@example.invalid,Pindigheb,Retailer,100000,1,LG-1007
+CUST-008,Bilal Ahmed (SAMPLE),0300-0000008,customer008@example.invalid,Hazro,Institution,50000,1,LG-1008
+CUST-009,Hassan Khan (SAMPLE),0300-0000009,customer009@example.invalid,Attock,Walk-in Wholesale,200000,1,LG-1009
+CUST-010,Asif Akhtar (SAMPLE),0300-0000010,customer010@example.invalid,Kamra,Hotel/Restaurant,50000,1,LG-1010
+CUST-011,Asif Khan (SAMPLE),0300-0000011,customer011@example.invalid,Pindigheb,Institution,200000,1,LG-1011
+CUST-012,Imran Malik (SAMPLE),0300-0000012,customer012@example.invalid,Pindigheb,Retailer,200000,1,LG-1012
+CUST-013,Arshad Mahmood (SAMPLE),0300-0000013,customer013@example.invalid,Jand,Walk-in Wholesale,50000,0,LG-1013
+CUST-014,Arshad Shah (SAMPLE),0300-0000014,customer014@example.invalid,Pindigheb,Retailer,200000,1,LG-1014
+CUST-015,Ali Malik (SAMPLE),0300-0000015,customer015@example.invalid,Jand,Hotel/Restaurant,200000,1,LG-1015
+CUST-016,Hassan Shah (SAMPLE),0300-0000016,customer016@example.invalid,Fateh Jang,Retailer,100000,1,LG-1016
+CUST-017,Ahmed Malik (SAMPLE),0300-0000017,customer017@example.invalid,Attock,Hotel/Restaurant,50000,1,LG-1017
+CUST-018,Asif Malik (SAMPLE),0300-0000018,customer018@example.invalid,Jand,Walk-in Wholesale,200000,1,LG-1018
+CUST-019,Faisal Mahmood (SAMPLE),0300-0000019,customer019@example.invalid,Fateh Jang,Retailer,50000,1,LG-1019
+CUST-020,Usman Hussain (SAMPLE),0300-0000020,customer020@example.invalid,Jand,Walk-in Wholesale,100000,1,LG-1020
+CUST-021,Rashid Iqbal (SAMPLE),0300-0000021,customer021@example.invalid,Pindigheb,Walk-in Wholesale,200000,1,LG-1021
+CUST-022,Rashid Mahmood (SAMPLE),0300-0000022,customer022@example.invalid,Attock,Hotel/Restaurant,100000,1,LG-1022
+CUST-023,Shahid Khan (SAMPLE),0300-0000023,customer023@example.invalid,Jand,Hotel/Restaurant,200000,1,LG-1023
+CUST-024,Tariq Mahmood (SAMPLE),0300-0000024,customer024@example.invalid,Kamra,Hotel/Restaurant,350000,1,LG-1024
+CUST-025,Rashid Hussain (SAMPLE),0300-0000025,customer025@example.invalid,Attock,Walk-in Wholesale,50000,1,LG-1025
+CUST-026,Hassan Khan (SAMPLE),0300-0000026,customer026@example.invalid,Attock,Retailer,200000,0,LG-1026
+CUST-027,Naveed Hussain (SAMPLE),0300-0000027,customer027@example.invalid,Kamra,Walk-in Wholesale,350000,1,LG-1027
+CUST-028,Ali Hussain (SAMPLE),0300-0000028,customer028@example.invalid,Attock,Retailer,100000,1,LG-1028
+CUST-029,Hassan Shah (SAMPLE),0300-0000029,customer029@example.invalid,Kamra,Walk-in Wholesale,350000,1,LG-1029
+CUST-030,Hassan Khan (SAMPLE),0300-0000030,customer030@example.invalid,Kamra,Walk-in Wholesale,50000,1,LG-1030
+CUST-031,Asif Mahmood (SAMPLE),0300-0000031,customer031@example.invalid,Hazro,Hotel/Restaurant,100000,1,LG-1031
+CUST-032,Tariq Hussain (SAMPLE),0300-0000032,customer032@example.invalid,Kamra,Retailer,50000,1,LG-1032
+CUST-033,Naveed Akhtar (SAMPLE),0300-0000033,customer033@example.invalid,Jand,Institution,50000,1,LG-1033
+CUST-034,Arshad Mahmood (SAMPLE),0300-0000034,customer034@example.invalid,Kamra,Institution,100000,1,LG-1034
+CUST-035,Ahmed Hussain (SAMPLE),0300-0000035,customer035@example.invalid,Fateh Jang,Hotel/Restaurant,200000,1,LG-1035
+CUST-036,Faisal Iqbal (SAMPLE),0300-0000036,customer036@example.invalid,Jand,Walk-in Wholesale,350000,1,LG-1036
+CUST-037,Waqas Akhtar (SAMPLE),0300-0000037,customer037@example.invalid,Pindigheb,Walk-in Wholesale,350000,1,LG-1037
+CUST-038,Usman Hussain (SAMPLE),0300-0000038,customer038@example.invalid,Pindigheb,Hotel/Restaurant,50000,1,LG-1038
+CUST-039,Hassan Malik (SAMPLE),0300-0000039,customer039@example.invalid,Jand,Hotel/Restaurant,100000,0,LG-1039
+CUST-040,Shahid Khan (SAMPLE),0300-0000040,customer040@example.invalid,Hazro,Hotel/Restaurant,350000,1,LG-1040

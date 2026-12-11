@@ -1,0 +1,107 @@
+table_name,object_type,column_name,data_type,is_primary_key,is_foreign_key,references,not_null,table_row_count,definition,definition_status,owner,freshness_sla,source_system,sensitivity,is_pii,example_value
+audit_load_log,table,load_id,INTEGER,1,0,,0,9,Surrogate key for one load-log entry.,Defined,Data Analyst,Every load,Pipeline itself,Internal,0,1
+audit_load_log,table,table_name,TEXT,0,0,,1,9,Warehouse table that was loaded.,Defined,Data Analyst,Every load,Pipeline itself,Internal,0,raw_sales
+audit_load_log,table,rows_loaded,INTEGER,0,0,,0,9,Rows inserted by that load.,Defined,Data Analyst,Every load,Pipeline itself,Internal,0,753
+audit_load_log,table,loaded_at,TEXT,0,0,,0,9,Timestamp the load finished.,Defined,,Every load,Pipeline itself,Internal,0,2026-11-30 08:00:00
+audit_load_log,table,status,TEXT,0,0,,0,9,"Load outcome, e.g. SUCCESS.",Defined,Data Analyst,Every load,Pipeline itself,Internal,0,SUCCESS
+audit_load_log,table,source_file,TEXT,0,0,,0,9,Source file or upstream table the load read from.,Defined,Data Analyst,Every load,Pipeline itself,Internal,0,sales_SAMPLE.csv
+dim_customer,table,customer_key,INTEGER,1,0,,0,40,Surrogate warehouse key for the customer (join key to dim_customer).,Defined,Sales Manager,Weekly (Mon),Customer register (customers_SAMPLE.csv),Internal,0,1
+dim_customer,table,customer_id,TEXT,0,0,,1,40,"Business key for the customer, as used in the source system.",Defined,Sales Manager,Weekly (Mon),Customer register (customers_SAMPLE.csv),Internal,0,CUST-001
+dim_customer,table,customer_name,TEXT,0,0,,1,40,Customer's name as recorded at registration.,Defined,Sales Manager,Weekly (Mon),Customer register (customers_SAMPLE.csv),PII,1,"Bi*** (masked, SAMPLE)"
+dim_customer,table,customer_phone,TEXT,0,0,,0,40,Customer's mobile number for order and credit follow-up.,Defined,Sales Manager,Weekly (Mon),Customer register (customers_SAMPLE.csv),PII,1,"03*** (masked, SAMPLE)"
+dim_customer,table,customer_email,TEXT,0,0,,0,40,Customer's email address for statements and offers.,Defined,Sales Manager,Weekly (Mon),Customer register (customers_SAMPLE.csv),PII,1,"cu*** (masked, SAMPLE)"
+dim_customer,table,city,TEXT,0,0,,0,40,City the record belongs to.,Defined,Sales Manager,Weekly (Mon),Customer register (customers_SAMPLE.csv),Internal,0,Jand
+dim_customer,table,segment,TEXT,0,0,,0,40,"Customer segment: Retailer, Hotel/Restaurant, Institution or Walk-in Wholesale.",Defined,Sales Manager,Weekly (Mon),Customer register (customers_SAMPLE.csv),Internal,0,Hotel/Restaurant
+dim_customer,table,credit_limit_pkr,REAL,0,0,,0,40,"Maximum credit (udhaar) allowed to this customer, in PKR.",Defined,Sales Manager,Weekly (Mon),Customer register (customers_SAMPLE.csv),Confidential,0,350000.0
+dim_customer,table,is_active,INTEGER,0,0,,0,40,"1 if the customer account is active, 0 if closed/dormant.",Defined,Sales Manager,Weekly (Mon),Customer register (customers_SAMPLE.csv),Internal,0,1
+dim_customer,table,legacy_code_x,TEXT,0,0,,0,40,,UNDOCUMENTED,,Weekly (Mon),Customer register (customers_SAMPLE.csv),Internal,0,LG-1001
+dim_date,table,date_key,INTEGER,1,0,,0,90,Surrogate date key in YYYYMMDD form (join key to dim_date).,Defined,Data Analyst,Yearly (calendar),Generated calendar,Internal,0,20260901
+dim_date,table,full_date,TEXT,0,0,,1,90,The calendar date itself (YYYY-MM-DD).,Defined,Data Analyst,Yearly (calendar),Generated calendar,Internal,0,2026-09-01
+dim_date,table,year,INTEGER,0,0,,0,90,Calendar year of the date.,Defined,Data Analyst,Yearly (calendar),Generated calendar,Internal,0,2026
+dim_date,table,month,INTEGER,0,0,,0,90,"Calendar month number, 1-12.",Defined,Data Analyst,Yearly (calendar),Generated calendar,Internal,0,9
+dim_date,table,month_name,TEXT,0,0,,0,90,"Calendar month name, e.g. September.",Defined,,Yearly (calendar),Generated calendar,Internal,0,September
+dim_date,table,quarter,INTEGER,0,0,,0,90,"Calendar quarter, 1-4.",Defined,Data Analyst,Yearly (calendar),Generated calendar,Internal,0,3
+dim_date,table,day_of_week,TEXT,0,0,,0,90,"Day name, e.g. Tuesday.",Defined,Data Analyst,Yearly (calendar),Generated calendar,Internal,0,Tuesday
+dim_date,table,is_weekend,INTEGER,0,0,,0,90,"1 for Saturday/Sunday, else 0.",Defined,Data Analyst,Yearly (calendar),Generated calendar,Internal,0,0
+dim_product,table,product_key,INTEGER,1,0,,0,24,Surrogate warehouse key for the product (join key to dim_product).,Defined,Purchasing Lead,Weekly (Mon),Price list (products_SAMPLE.csv),Internal,0,1
+dim_product,table,sku,TEXT,0,0,,1,24,Stock-keeping unit code identifying the product.,Defined,Purchasing Lead,Weekly (Mon),Price list (products_SAMPLE.csv),Internal,0,SKU-001
+dim_product,table,product_name,TEXT,0,0,,1,24,Product name as printed on the price list.,Defined,Purchasing Lead,Weekly (Mon),Price list (products_SAMPLE.csv),Internal,0,Basmati Rice 25kg
+dim_product,table,category,TEXT,0,0,,0,24,"Product category used for reporting (Staples, Beverages, Household, Personal Care, Snacks).",Defined,Purchasing Lead,Weekly (Mon),Price list (products_SAMPLE.csv),Internal,0,Staples
+dim_product,table,brand,TEXT,0,0,,0,24,Brand/manufacturer label of the product.,Defined,Purchasing Lead,Weekly (Mon),Price list (products_SAMPLE.csv),Internal,0,SampleBrand A
+dim_product,table,unit_cost_pkr,REAL,0,0,,0,24,Purchase cost per unit in PKR.,Defined,Purchasing Lead,Weekly (Mon),Price list (products_SAMPLE.csv),Confidential,0,8200.0
+dim_product,table,unit_price_pkr,REAL,0,0,,0,24,Selling price per unit in PKR before discount.,Defined,Purchasing Lead,Weekly (Mon),Price list (products_SAMPLE.csv),Internal,0,9200.0
+dim_product,table,reorder_level,INTEGER,0,0,,0,24,Stock level at which the product should be reordered.,Defined,Purchasing Lead,Weekly (Mon),Price list (products_SAMPLE.csv),Internal,0,50
+dim_product,table,old_barcode_ref,TEXT,0,0,,0,24,,UNDOCUMENTED,,Weekly (Mon),Price list (products_SAMPLE.csv),Internal,0,BC-7001
+dim_store,table,store_key,INTEGER,1,0,,0,3,Surrogate warehouse key for the store (join key to dim_store).,Defined,Operations Manager,On change,Store register (stores_SAMPLE.csv),Internal,0,1
+dim_store,table,store_code,TEXT,0,0,,1,3,Business key for the store that made the sale.,Defined,Operations Manager,On change,Store register (stores_SAMPLE.csv),Internal,0,ATK-01
+dim_store,table,store_name,TEXT,0,0,,1,3,Trading name of the store.,Defined,Operations Manager,On change,Store register (stores_SAMPLE.csv),Internal,0,Attock Main Store (SAMPLE)
+dim_store,table,city,TEXT,0,0,,0,3,City the record belongs to.,Defined,Operations Manager,On change,Store register (stores_SAMPLE.csv),Internal,0,Attock
+dim_store,table,region,TEXT,0,0,,0,3,Sales region the store belongs to (North/South).,Defined,Operations Manager,On change,Store register (stores_SAMPLE.csv),Internal,0,North
+dim_store,table,manager_name,TEXT,0,0,,0,3,Name of the store manager accountable for the store.,Defined,Operations Manager,On change,Store register (stores_SAMPLE.csv),PII,1,"Sa*** (masked, SAMPLE)"
+dim_store,table,opened_date,TEXT,0,0,,0,3,Date the store opened.,Defined,Operations Manager,On change,Store register (stores_SAMPLE.csv),Internal,0,2019-03-15
+dim_supplier,table,supplier_key,INTEGER,1,0,,0,8,Surrogate warehouse key for the supplier.,Defined,Purchasing Lead,Monthly,Supplier register (suppliers_SAMPLE.csv),Internal,0,1
+dim_supplier,table,supplier_name,TEXT,0,0,,1,8,Supplier company name.,Defined,Purchasing Lead,Monthly,Supplier register (suppliers_SAMPLE.csv),Internal,0,Sample Supplier 01
+dim_supplier,table,contact_email,TEXT,0,0,,0,8,Supplier contact email for purchase orders.,Defined,Purchasing Lead,Monthly,Supplier register (suppliers_SAMPLE.csv),PII,1,"su*** (masked, SAMPLE)"
+dim_supplier,table,city,TEXT,0,0,,0,8,City the record belongs to.,Defined,Purchasing Lead,Monthly,Supplier register (suppliers_SAMPLE.csv),Internal,0,Kamra
+dim_supplier,table,lead_time_days,INTEGER,0,0,,0,8,Typical days between purchase order and delivery.,Defined,Purchasing Lead,Monthly,Supplier register (suppliers_SAMPLE.csv),Internal,0,3
+fact_returns,table,return_key,INTEGER,1,0,,0,12,Surrogate warehouse key for one returned line.,Defined,Store Operations,Daily by 08:00,Returns desk log (derived in SAMPLE),Internal,0,1
+fact_returns,table,date_key,INTEGER,0,1,dim_date.date_key,1,12,Surrogate date key in YYYYMMDD form (join key to dim_date).,Defined,Store Operations,Daily by 08:00,Returns desk log (derived in SAMPLE),Internal,0,20260908
+fact_returns,table,product_key,INTEGER,0,1,dim_product.product_key,1,12,Surrogate warehouse key for the product (join key to dim_product).,Defined,Store Operations,Daily by 08:00,Returns desk log (derived in SAMPLE),Internal,0,9
+fact_returns,table,store_key,INTEGER,0,1,dim_store.store_key,1,12,Surrogate warehouse key for the store (join key to dim_store).,Defined,Store Operations,Daily by 08:00,Returns desk log (derived in SAMPLE),Internal,0,2
+fact_returns,table,invoice_no,TEXT,0,0,,0,12,Invoice number printed on the customer bill; one row per invoice line in this sample.,Defined,Store Operations,Daily by 08:00,Returns desk log (derived in SAMPLE),Internal,0,INV-5061
+fact_returns,table,quantity_returned,INTEGER,0,0,,0,12,Units returned by the customer on this line.,Defined,Store Operations,Daily by 08:00,Returns desk log (derived in SAMPLE),Internal,0,1
+fact_returns,table,refund_pkr,REAL,0,0,,0,12,"Refund paid for the return, in PKR.",Defined,Store Operations,Daily by 08:00,Returns desk log (derived in SAMPLE),Confidential,0,1450.0
+fact_returns,table,reason,TEXT,0,0,,0,12,Recorded reason for the return.,Defined,Store Operations,Daily by 08:00,Returns desk log (derived in SAMPLE),Internal,0,Wrong item (SAMPLE)
+fact_sales,table,sale_key,INTEGER,1,0,,0,753,Surrogate warehouse key for one sale line.,Defined,Finance Lead,Daily by 08:00,stg_sales + dimensions,Internal,0,1
+fact_sales,table,date_key,INTEGER,0,1,dim_date.date_key,1,753,Surrogate date key in YYYYMMDD form (join key to dim_date).,Defined,Finance Lead,Daily by 08:00,stg_sales + dimensions,Internal,0,20260901
+fact_sales,table,customer_key,INTEGER,0,1,dim_customer.customer_key,1,753,Surrogate warehouse key for the customer (join key to dim_customer).,Defined,Finance Lead,Daily by 08:00,stg_sales + dimensions,Internal,0,38
+fact_sales,table,product_key,INTEGER,0,1,dim_product.product_key,1,753,Surrogate warehouse key for the product (join key to dim_product).,Defined,Finance Lead,Daily by 08:00,stg_sales + dimensions,Internal,0,10
+fact_sales,table,store_key,INTEGER,0,1,dim_store.store_key,1,753,Surrogate warehouse key for the store (join key to dim_store).,Defined,Finance Lead,Daily by 08:00,stg_sales + dimensions,Internal,0,2
+fact_sales,table,invoice_no,TEXT,0,0,,1,753,Invoice number printed on the customer bill; one row per invoice line in this sample.,Defined,Finance Lead,Daily by 08:00,stg_sales + dimensions,Internal,0,INV-5001
+fact_sales,table,quantity,INTEGER,0,0,,1,753,Units sold on this invoice line.,Defined,Finance Lead,Daily by 08:00,stg_sales + dimensions,Internal,0,7
+fact_sales,table,unit_price_pkr,REAL,0,0,,0,753,Selling price per unit in PKR before discount.,Defined,Finance Lead,Daily by 08:00,stg_sales + dimensions,Internal,0,2600.0
+fact_sales,table,discount_pkr,REAL,0,0,,0,753,Discount given on this line in PKR.,Defined,Finance Lead,Daily by 08:00,stg_sales + dimensions,Internal,0,0.0
+fact_sales,table,revenue_pkr,REAL,0,0,,1,753,Line revenue in PKR: quantity x unit price minus discount.,Defined,Finance Lead,Daily by 08:00,stg_sales + dimensions,Internal,0,18200.0
+fact_sales,table,cost_pkr,REAL,0,0,,0,753,Cost of goods sold for this line in PKR.,Defined,Finance Lead,Daily by 08:00,stg_sales + dimensions,Confidential,0,14700.0
+fact_sales,table,payment_method,TEXT,0,0,,0,753,"How the customer paid: Cash, Bank Transfer, Credit or Card.",Defined,Finance Lead,Daily by 08:00,stg_sales + dimensions,Internal,0,Cash
+fact_sales,table,tmp_flag_7,INTEGER,0,0,,0,753,,UNDOCUMENTED,,Daily by 08:00,stg_sales + dimensions,Internal,0,0
+raw_sales,table,sale_date,TEXT,0,0,,0,753,Calendar date the sale was made.,Defined,Data Analyst,Daily by 07:00,POS export (sales_SAMPLE.csv),Internal,0,2026-09-01
+raw_sales,table,invoice_no,TEXT,0,0,,0,753,Invoice number printed on the customer bill; one row per invoice line in this sample.,Defined,Data Analyst,Daily by 07:00,POS export (sales_SAMPLE.csv),Internal,0,INV-5001
+raw_sales,table,customer_id,TEXT,0,0,,0,753,"Business key for the customer, as used in the source system.",Defined,Data Analyst,Daily by 07:00,POS export (sales_SAMPLE.csv),Internal,0,CUST-038
+raw_sales,table,sku,TEXT,0,0,,0,753,Stock-keeping unit code identifying the product.,Defined,Data Analyst,Daily by 07:00,POS export (sales_SAMPLE.csv),Internal,0,SKU-010
+raw_sales,table,store_code,TEXT,0,0,,0,753,Business key for the store that made the sale.,Defined,Data Analyst,Daily by 07:00,POS export (sales_SAMPLE.csv),Internal,0,ATK-02
+raw_sales,table,quantity,INTEGER,0,0,,0,753,Units sold on this invoice line.,Defined,Data Analyst,Daily by 07:00,POS export (sales_SAMPLE.csv),Internal,0,7
+raw_sales,table,unit_price_pkr,REAL,0,0,,0,753,Selling price per unit in PKR before discount.,Defined,Data Analyst,Daily by 07:00,POS export (sales_SAMPLE.csv),Internal,0,2600.0
+raw_sales,table,discount_pkr,REAL,0,0,,0,753,Discount given on this line in PKR.,Defined,Data Analyst,Daily by 07:00,POS export (sales_SAMPLE.csv),Internal,0,0.0
+raw_sales,table,revenue_pkr,REAL,0,0,,0,753,Line revenue in PKR: quantity x unit price minus discount.,Defined,Data Analyst,Daily by 07:00,POS export (sales_SAMPLE.csv),Internal,0,18200.0
+raw_sales,table,cost_pkr,REAL,0,0,,0,753,Cost of goods sold for this line in PKR.,Defined,Data Analyst,Daily by 07:00,POS export (sales_SAMPLE.csv),Confidential,0,14700.0
+raw_sales,table,payment_method,TEXT,0,0,,0,753,"How the customer paid: Cash, Bank Transfer, Credit or Card.",Defined,Data Analyst,Daily by 07:00,POS export (sales_SAMPLE.csv),Internal,0,Cash
+raw_sales,table,tmp_flag_7,INTEGER,0,0,,0,753,,UNDOCUMENTED,,Daily by 07:00,POS export (sales_SAMPLE.csv),Internal,0,0
+stg_sales,table,sale_date,TEXT,0,0,,0,753,Calendar date the sale was made.,Defined,Data Analyst,Daily by 07:30,raw_sales,Internal,0,2026-09-01
+stg_sales,table,invoice_no,TEXT,0,0,,0,753,Invoice number printed on the customer bill; one row per invoice line in this sample.,Defined,Data Analyst,Daily by 07:30,raw_sales,Internal,0,INV-5001
+stg_sales,table,customer_id,TEXT,0,0,,0,753,"Business key for the customer, as used in the source system.",Defined,Data Analyst,Daily by 07:30,raw_sales,Internal,0,CUST-038
+stg_sales,table,sku,TEXT,0,0,,0,753,Stock-keeping unit code identifying the product.,Defined,Data Analyst,Daily by 07:30,raw_sales,Internal,0,SKU-010
+stg_sales,table,store_code,TEXT,0,0,,0,753,Business key for the store that made the sale.,Defined,Data Analyst,Daily by 07:30,raw_sales,Internal,0,ATK-02
+stg_sales,table,quantity,INTEGER,0,0,,0,753,Units sold on this invoice line.,Defined,Data Analyst,Daily by 07:30,raw_sales,Internal,0,7
+stg_sales,table,unit_price_pkr,REAL,0,0,,0,753,Selling price per unit in PKR before discount.,Defined,Data Analyst,Daily by 07:30,raw_sales,Internal,0,2600.0
+stg_sales,table,discount_pkr,REAL,0,0,,0,753,Discount given on this line in PKR.,Defined,Data Analyst,Daily by 07:30,raw_sales,Internal,0,0.0
+stg_sales,table,revenue_pkr,REAL,0,0,,0,753,Line revenue in PKR: quantity x unit price minus discount.,Defined,Data Analyst,Daily by 07:30,raw_sales,Internal,0,18200.0
+stg_sales,table,cost_pkr,REAL,0,0,,0,753,Cost of goods sold for this line in PKR.,Defined,Data Analyst,Daily by 07:30,raw_sales,Confidential,0,14700.0
+stg_sales,table,payment_method,TEXT,0,0,,0,753,"How the customer paid: Cash, Bank Transfer, Credit or Card.",Defined,Data Analyst,Daily by 07:30,raw_sales,Internal,0,Cash
+stg_sales,table,tmp_flag_7,INTEGER,0,0,,0,753,,UNDOCUMENTED,,Daily by 07:30,raw_sales,Internal,0,0
+stg_sales,table,load_batch,TEXT,0,0,,0,753,Identifier of the load batch that brought the row into staging.,Defined,Data Analyst,Daily by 07:30,raw_sales,Internal,0,BATCH-2026-11-30
+vw_category_revenue,view,category,TEXT,0,0,,0,5,"Product category used for reporting (Staples, Beverages, Household, Personal Care, Snacks).",Defined,Finance Lead,Live view (no SLA),fact_sales + dim_product,Internal,0,Beverages
+vw_category_revenue,view,sale_lines,—,0,0,,0,5,Count of sale lines in the group.,Defined,Finance Lead,Live view (no SLA),fact_sales + dim_product,Internal,0,155
+vw_category_revenue,view,units,—,0,0,,0,5,Total units sold in the group.,Defined,Finance Lead,Live view (no SLA),fact_sales + dim_product,Internal,0,969
+vw_category_revenue,view,revenue_pkr,—,0,0,,0,5,Line revenue in PKR: quantity x unit price minus discount.,Defined,Finance Lead,Live view (no SLA),fact_sales + dim_product,Internal,0,4546049.0
+vw_category_revenue,view,gross_profit_pkr,—,0,0,,0,5,"Revenue minus cost of goods sold, in PKR.",Defined,Finance Lead,Live view (no SLA),fact_sales + dim_product,Internal,0,626759.0
+vw_customer_revenue,view,customer_id,TEXT,0,0,,0,40,"Business key for the customer, as used in the source system.",Defined,Sales Manager,Live view (no SLA),fact_sales + dim_customer,Internal,0,CUST-001
+vw_customer_revenue,view,customer_name,TEXT,0,0,,0,40,Customer's name as recorded at registration.,Defined,Sales Manager,Live view (no SLA),fact_sales + dim_customer,PII,1,"Bi*** (masked, SAMPLE)"
+vw_customer_revenue,view,segment,TEXT,0,0,,0,40,"Customer segment: Retailer, Hotel/Restaurant, Institution or Walk-in Wholesale.",Defined,Sales Manager,Live view (no SLA),fact_sales + dim_customer,Internal,0,Hotel/Restaurant
+vw_customer_revenue,view,sale_lines,—,0,0,,0,40,Count of sale lines in the group.,Defined,Sales Manager,Live view (no SLA),fact_sales + dim_customer,Internal,0,21
+vw_customer_revenue,view,revenue_pkr,—,0,0,,0,40,Line revenue in PKR: quantity x unit price minus discount.,Defined,Sales Manager,Live view (no SLA),fact_sales + dim_customer,Internal,0,533453.0
+vw_daily_revenue,view,full_date,TEXT,0,0,,0,90,The calendar date itself (YYYY-MM-DD).,Defined,Finance Lead,Live view (no SLA),fact_sales + dim_date,Internal,0,2026-09-01
+vw_daily_revenue,view,sale_lines,—,0,0,,0,90,Count of sale lines in the group.,Defined,Finance Lead,Live view (no SLA),fact_sales + dim_date,Internal,0,9
+vw_daily_revenue,view,units,—,0,0,,0,90,Total units sold in the group.,Defined,Finance Lead,Live view (no SLA),fact_sales + dim_date,Internal,0,68
+vw_daily_revenue,view,revenue_pkr,—,0,0,,0,90,Line revenue in PKR: quantity x unit price minus discount.,Defined,Finance Lead,Live view (no SLA),fact_sales + dim_date,Internal,0,264154.0
+vw_daily_revenue,view,gross_profit_pkr,—,0,0,,0,90,"Revenue minus cost of goods sold, in PKR.",Defined,Finance Lead,Live view (no SLA),fact_sales + dim_date,Internal,0,38454.0

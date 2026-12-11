@@ -1,0 +1,207 @@
+{
+  "sample": true,
+  "business": "Attock Wholesale Mart (fictional, SAMPLE)",
+  "period": [
+    "2026-09-01",
+    "2026-11-29"
+  ],
+  "objects_total": 13,
+  "tables": 10,
+  "views": 3,
+  "columns_total": 106,
+  "columns_defined": 101,
+  "definition_coverage_pct": 95.3,
+  "columns_with_owner": 99,
+  "owner_coverage_pct": 93.4,
+  "undocumented_columns": 5,
+  "undocumented_list": [
+    "dim_customer.legacy_code_x",
+    "dim_product.old_barcode_ref",
+    "fact_sales.tmp_flag_7",
+    "raw_sales.tmp_flag_7",
+    "stg_sales.tmp_flag_7"
+  ],
+  "undocumented_distinct_fields": [
+    "legacy_code_x",
+    "old_barcode_ref",
+    "tmp_flag_7"
+  ],
+  "defined_without_owner": [
+    "audit_load_log.loaded_at",
+    "dim_date.month_name"
+  ],
+  "pii_columns": 6,
+  "pii_list": [
+    "dim_customer.customer_email",
+    "dim_customer.customer_name",
+    "dim_customer.customer_phone",
+    "dim_store.manager_name",
+    "dim_supplier.contact_email",
+    "vw_customer_revenue.customer_name"
+  ],
+  "sensitivity_counts": {
+    "Internal": 94,
+    "PII": 6,
+    "Confidential": 6
+  },
+  "primary_keys": 8,
+  "foreign_keys": 7,
+  "lineage_edges": 20,
+  "fact_rows": 753,
+  "fact_units": 4872,
+  "revenue_pkr": 19693357,
+  "cost_pkr": 17075370,
+  "gross_profit_pkr": 2617987,
+  "margin_pct": 13.3,
+  "raw_revenue_pkr": 19693357,
+  "view_revenue_pkr": 19693357,
+  "top_category": "Staples",
+  "top_category_revenue_pkr": 9009646,
+  "returns_rows": 12,
+  "refunds_pkr": 58160,
+  "per_table": [
+    {
+      "table": "audit_load_log",
+      "type": "table",
+      "rows": 9,
+      "columns": 6,
+      "defined": 6,
+      "coverage_pct": 100.0,
+      "pii_columns": 0,
+      "owner": "Data Analyst",
+      "freshness_sla": "Every load"
+    },
+    {
+      "table": "dim_customer",
+      "type": "table",
+      "rows": 40,
+      "columns": 10,
+      "defined": 9,
+      "coverage_pct": 90.0,
+      "pii_columns": 3,
+      "owner": "Sales Manager",
+      "freshness_sla": "Weekly (Mon)"
+    },
+    {
+      "table": "dim_date",
+      "type": "table",
+      "rows": 90,
+      "columns": 8,
+      "defined": 8,
+      "coverage_pct": 100.0,
+      "pii_columns": 0,
+      "owner": "Data Analyst",
+      "freshness_sla": "Yearly (calendar)"
+    },
+    {
+      "table": "dim_product",
+      "type": "table",
+      "rows": 24,
+      "columns": 9,
+      "defined": 8,
+      "coverage_pct": 88.9,
+      "pii_columns": 0,
+      "owner": "Purchasing Lead",
+      "freshness_sla": "Weekly (Mon)"
+    },
+    {
+      "table": "dim_store",
+      "type": "table",
+      "rows": 3,
+      "columns": 7,
+      "defined": 7,
+      "coverage_pct": 100.0,
+      "pii_columns": 1,
+      "owner": "Operations Manager",
+      "freshness_sla": "On change"
+    },
+    {
+      "table": "dim_supplier",
+      "type": "table",
+      "rows": 8,
+      "columns": 5,
+      "defined": 5,
+      "coverage_pct": 100.0,
+      "pii_columns": 1,
+      "owner": "Purchasing Lead",
+      "freshness_sla": "Monthly"
+    },
+    {
+      "table": "fact_returns",
+      "type": "table",
+      "rows": 12,
+      "columns": 8,
+      "defined": 8,
+      "coverage_pct": 100.0,
+      "pii_columns": 0,
+      "owner": "Store Operations",
+      "freshness_sla": "Daily by 08:00"
+    },
+    {
+      "table": "fact_sales",
+      "type": "table",
+      "rows": 753,
+      "columns": 13,
+      "defined": 12,
+      "coverage_pct": 92.3,
+      "pii_columns": 0,
+      "owner": "Finance Lead",
+      "freshness_sla": "Daily by 08:00"
+    },
+    {
+      "table": "raw_sales",
+      "type": "table",
+      "rows": 753,
+      "columns": 12,
+      "defined": 11,
+      "coverage_pct": 91.7,
+      "pii_columns": 0,
+      "owner": "Data Analyst",
+      "freshness_sla": "Daily by 07:00"
+    },
+    {
+      "table": "stg_sales",
+      "type": "table",
+      "rows": 753,
+      "columns": 13,
+      "defined": 12,
+      "coverage_pct": 92.3,
+      "pii_columns": 0,
+      "owner": "Data Analyst",
+      "freshness_sla": "Daily by 07:30"
+    },
+    {
+      "table": "vw_category_revenue",
+      "type": "view",
+      "rows": 5,
+      "columns": 5,
+      "defined": 5,
+      "coverage_pct": 100.0,
+      "pii_columns": 0,
+      "owner": "Finance Lead",
+      "freshness_sla": "Live view (no SLA)"
+    },
+    {
+      "table": "vw_customer_revenue",
+      "type": "view",
+      "rows": 40,
+      "columns": 5,
+      "defined": 5,
+      "coverage_pct": 100.0,
+      "pii_columns": 1,
+      "owner": "Sales Manager",
+      "freshness_sla": "Live view (no SLA)"
+    },
+    {
+      "table": "vw_daily_revenue",
+      "type": "view",
+      "rows": 90,
+      "columns": 5,
+      "defined": 5,
+      "coverage_pct": 100.0,
+      "pii_columns": 0,
+      "owner": "Finance Lead",
+      "freshness_sla": "Live view (no SLA)"
+    }
+  ]
+}
